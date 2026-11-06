@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace H.Tools.Data;
@@ -21,6 +22,48 @@ public static class DbQueryExtend
         var dt = new DataTable();
         await Task.Run(() => dt.Load(reader));
         return dt;
+    }
+
+    public static async Task<List<DataTable>> ExecuteMultiQueryAsync(this DbConnection dbConnection, string sql, object? args = null, CancellationToken cancellationToken = default)
+    {
+        using var cmd = await dbConnection.CreateCommand(sql, args);
+        using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
+
+        var tables = new List<DataTable>();
+        var index = 1;
+
+        do
+        {
+            if (reader.FieldCount == 0)
+                continue;
+
+            var dt = new DataTable($"Table{index++}");
+
+            for (int i = 0; i < reader.FieldCount; i++)
+            {
+                dt.Columns.Add(
+                    reader.GetName(i),
+                    reader.GetFieldType(i)
+                );
+            }
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var row = dt.NewRow();
+                for (int i = 0; i < reader.FieldCount; i++)
+                {
+                    row[i] = await reader.IsDBNullAsync(i, cancellationToken)
+                        ? DBNull.Value
+                        : reader.GetValue(i);
+                }
+                dt.Rows.Add(row);
+            }
+
+            tables.Add(dt);
+        }
+        while (await reader.NextResultAsync(cancellationToken));
+
+        return tables;
     }
 
     public static async Task<IReadOnlyList<T>> ExecuteQueryAsync<T>(this DbConnection dbConnection, string sql, object? args = null) where T : class, new()

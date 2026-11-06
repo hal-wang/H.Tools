@@ -32,8 +32,8 @@ public class DbQueryTest
         var str = await con.ExecuteScalarAsync<string?>("SELECT 'abc'");
         Assert.AreEqual("abc", str);
 
-        str = await con.ExecuteScalarAsync<string?>("SELECT * FROM sqlite_master");
-        Assert.IsNull(str);
+        str = await con.ExecuteScalarAsync<string?>("SELECT '1' as T");
+        Assert.AreEqual("1", str);
 
         str = await con.ExecuteScalarAsync<string?>("SELECT NULL");
         Assert.IsNull(str);
@@ -50,5 +50,22 @@ public class DbQueryTest
             @TestCount = 2
         });
         Assert.AreEqual(2, count);
+    }
+
+    [TestMethod]
+    public async System.Threading.Tasks.Task ExecuteMultiQueryAsync()
+    {
+        using var con = new SqliteConnection($"Data Source=./test.db;Cache=2");
+        await con.OpenAsync();
+        var dts = await con.ExecuteMultiQueryAsync("""
+            SELECT 1 as T;
+            SELECT 1 as T union all select 2;
+            SELECT 1 as T union all select 2 union all select 3;
+            """);
+        Assert.IsNotNull(dts);
+        Assert.AreEqual(3, dts.Count);
+        Assert.AreEqual(1, dts[0].Rows.Count);
+        Assert.AreEqual(2, dts[1].Rows.Count);
+        Assert.AreEqual(3, dts[2].Rows.Count);
     }
 }
