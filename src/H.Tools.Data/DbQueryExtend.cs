@@ -24,7 +24,7 @@ public static class DbQueryExtend
         return dt;
     }
 
-    public static async Task<List<DataTable>> ExecuteMultiQueryAsync(this DbConnection dbConnection, string sql, object? args = null, CancellationToken cancellationToken = default)
+    public static async Task<IReadOnlyList<DataTable>> ExecuteMultiQueryAsync(this DbConnection dbConnection, string sql, object? args = null, CancellationToken cancellationToken = default)
     {
         using var cmd = await dbConnection.CreateCommand(sql, args);
         using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
