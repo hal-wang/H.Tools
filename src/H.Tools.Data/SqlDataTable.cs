@@ -96,6 +96,16 @@ public static class SqlDataTable
         return result;
     }
 
+    public static DataTable RemoveColumn(this DataTable dt, string column)
+    {
+        var colRealName = dt.GetColumns().FirstOrDefault(c => c.Equals(column, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrEmpty(colRealName))
+        {
+            dt.Columns.Remove(colRealName);
+        }
+        return dt;
+    }
+
     #region ConvertValue
     private static object ConvertValueToObject<T>(object value)
     {
