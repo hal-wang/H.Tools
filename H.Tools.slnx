@@ -16,5 +16,6 @@
   <Project Path="src/H.Tools.Sqlite/H.Tools.Sqlite.csproj" />
   <Project Path="src/H.Tools.Task/H.Tools.Task.csproj" />
   <Project Path="src/H.Tools.UnitTest/H.Tools.UnitTest.csproj" />
+  <Project Path="src/H.Tools.Wpf.Prism/H.Tools.Wpf.Prism.csproj" />
   <Project Path="src/H.Tools.Wpf/H.Tools.Wpf.csproj" />
 </Solution>

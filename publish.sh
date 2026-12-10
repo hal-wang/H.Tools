@@ -9,7 +9,7 @@ if [ -z "$2" ]; then
 fi
 
 single=$3
-projects=("Task" "Data" "Http" "Config" "EntityFramework" "Sqlite" "Wpf" "Asp")
+projects=("Task" "Data" "Http" "Config" "EntityFramework" "Sqlite" "Wpf" "Wpf.Prism" "Asp")
 if [ "$single" != "" ]; then
 	projects=("$single")
 fi
